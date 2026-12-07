@@ -22,6 +22,22 @@
 		<logstash-logback-encoder.version>6.1</logstash-logback-encoder.version>
 	</properties>
 
+	<distributionManagement>
+	
+	    <repository>
+	      <id>nexus</id>
+	      <name>KK FUNDA Releases Nexus Repository</name>
+	      <url>http://13.233.158.187:8081/repository/jio-release/</url>
+	    </repository>
+	    
+	    <snapshotRepository>
+	      <id>nexus</id>
+	      <name>KK FUNDA Snapshot Nexus Repository </name>
+	      <url>http://http://13.201.81.167/:8081/repository/airtel_snapshot/</url>
+	    </snapshotRepository>
+	    
+	</distributionManagement>
+
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -38,11 +54,6 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-			<snapshotRepository>
-	      		<id>nexus</id>
-	      		<name>KK FUNDA Snapshot Nexus Repository </name>
-	      		<url>http://13.201.81.167:8081/repository/airtel_snapshot/</url>
-	    	</snapshotRepository>
 		</dependencies>
 	</dependencyManagement>
 

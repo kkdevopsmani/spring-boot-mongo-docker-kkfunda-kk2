@@ -36,6 +36,11 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<snapshotRepository>
+	      		<id>nexus</id>
+	      		<name>KK FUNDA Snapshot Nexus Repository </name>
+	      		<url>http://13.201.81.167:8081/repository/airtel_snapshot/</url>
+	    	</snapshotRepository>
 		</dependencies>
 	</dependencyManagement>
 

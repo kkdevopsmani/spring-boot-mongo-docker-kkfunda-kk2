@@ -12,6 +12,8 @@ spec:
     metadata:
       name: springpod
       namespace: prod
+      labels:
+        app: springapp
     spec:
       containers:
         - name: springcon
@@ -59,6 +61,8 @@ spec:
     metadata:
       name: mongopod
       namespace: prod
+      labels:
+        app: mongodb
     spec:
       containers:
         - name: mongocon

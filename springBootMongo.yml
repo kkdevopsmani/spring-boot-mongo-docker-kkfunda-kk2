@@ -1,40 +1,89 @@
 apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springdep
+  namespace: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: springapp
+  template:
+    metadata:
+      name: springpod
+      namespace: prod
+    spec:
+      containers:
+        - name: springcon
+          image: kkdevopsmani/spring-mongo:v1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            name: MONGO_INITDB_HOSTNAME
+            value: mongosvc
+            name: MONGO_INITDB_USERNAME
+            valueFrom:
+              configMapKeyRef:
+                name: mongo_username
+                key: db_username
+              secretMapKeyRef:
+                name: mongo_password
+                key: db_password
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: springsvc
+  namespace: prod
+spec:
+  type: LoadBalancer
+  selector:
+    app: springapp
+  ports:
+    - port: 80
+      targetPort: 8080
+
+---
+apiVersion: apps/v1
 kind: ReplicaSet
-metadata: 
-  name: mongodb
+metadata:
+  name: mongorc
+  namespace: prod
 spec:
   replicas: 1
-  selector: 
+  selector:
     matchLabels:
       app: mongodb
   template:
     metadata:
-      labels:
-        app: mongodb
+      name: mongopod
+      namespace: prod
     spec:
       containers:
-      - name: mongocon
-        image: mongo:8.0.9-noble
-        ports:
-        - containerPort: 27017
-        env:
-        - name: MONGO_INITDB_ROOT_USERNAME
-          value: devdb
-        - name: MONGO_INITDB_ROOT_PASSWORD
-          value: devdb@123
-        volumeMounts:
-        - name: mongovol
-          mountPath: /data/db
+        - name: mongocon
+          image: mongo:8.0.9-noble
+          ports:
+            - containerPort: 27017
+          env:
+            - name: MONGO_DB_USERNAME
+              value: devdb
+            - name: MONGO_DB_PASSWORD
+              value: deveb@123
+          volumeMounts:
+            - name: mongovol
+              mountPath: /data/db
       volumes:
-      - name: mongovol
-        hostPath:
-          path: /mongobkp
+        - name: mongovol
+          persistentVolumeClaim:
+            claimName: mongo-pvc
+
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: mongosvc
-  namespace: test-ns
+  namespace: prod
 spec:
   type: ClusterIP
   selector:
@@ -43,100 +92,48 @@ spec:
     - port: 27017
       targetPort: 27017
 ---
-## Spring Boot App
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: v1
+kind: PersistentVolumeClaim
 metadata:
-  name: springappdeployment
+  name: mongo-pvc
+  namespace: prod
 spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: springapp
-  template:
-    metadata:
-      name: springapppod
-      labels:
-        app: springapp
-    spec:
-      containers:
-      - name: springappcontainer
-        image: niranjanreddy1231/mongospring
-        ports:
-        - containerPort: 8080
-        env:
-        - name: MONGO_DB_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              name: springappconfigmap
-              key: username
-        - name: MONGO_DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: springappsecrets
-              key: password
-        - name: MONGO_DB_HOSTNAME
-          value: mongo
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: "1Gi"
+
 ---
 apiVersion: v1
-kind: Service
+kind: PersistentVolume
 metadata:
-  name: springapp
+  name: mongopv
 spec:
-  selector:
-    app: springapp
-  ports:
-  - port: 80
-    targetPort: 8080
-  type: NodePort
----
-# Mongo db pod with volumes(HostPath)
-apiVersion: apps/v1
-kind: ReplicaSet
-metadata:
-  name: mongodbrs
-spec:
-  selector:
-    matchLabels:
-      app: mongodb
-  template:
-     metadata:
-       name: mongodbpod
-       labels:
-         app: mongodb
-     spec:
-       volumes:
-       - name: mongodb-pvc
-         persistentVolumeClaim:
-           claimName: pvc-hostpath
-       containers:
-       - name: mongodbcontainer
-         image: mongo
-         ports:
-         - containerPort: 27017
-         env:
-         - name: MONGO_INITDB_ROOT_USERNAME
-           valueFrom:
-             configMapKeyRef:
-               name: springappconfigmap
-               key: username
-         - name: MONGO_INITDB_ROOT_PASSWORD
-           valueFrom:
-             secretKeyRef:
-               name: springappsecrets
-               key: password
-         volumeMounts:
-         - name: mongodb-pvc
-           mountPath: /data/db
+  capacity:
+    storage: "1Gi"
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    server: 13.203.222.21
+    path: /mnt/nfs_share/
+  persistentVolumeReClaimPolicy: Retain
+
 ---
 apiVersion: v1
-kind: Service
+kind: ConfigMap
 metadata:
-  name: mongo
-spec:
-  type: ClusterIP
-  selector:
-    app: mongodb
-  ports:
-  - port: 27017
-    targetPort: 27017
+  name: mongo_username
+  namespace: prod
+data:
+  db_username: devdb
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mongo_password
+  namespace: prod
+type: Opaque
+stringData:
+  db_password: devdb@123

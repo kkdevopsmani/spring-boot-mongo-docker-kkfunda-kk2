@@ -21,16 +21,16 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            name: MONGO_INITDB_HOSTNAME
-            value: mongosvc
-            name: MONGO_INITDB_USERNAME
-            valueFrom:
-              configMapKeyRef:
-                name: mongo_username
-                key: db_username
-              secretMapKeyRef:
-                name: mongo_password
-                key: db_password
+            - name: MONGO_INITDB_HOSTNAME
+              value: mongosvc
+            - name: MONGO_INITDB_USERNAME
+              valueFrom:
+                configMapKeyRef:
+                  name: mongo-username
+                  key: db_username
+                secretMapKeyRef:
+                  name: mongo-password
+                  key: db_password
 
 ---
 apiVersion: v1
@@ -127,7 +127,7 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: mongo_username
+  name: mongo-username
   namespace: prod
 data:
   db_username: devdb
@@ -136,7 +136,7 @@ data:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: mongo_password
+  name: mongo-password
   namespace: prod
 type: Opaque
 stringData:

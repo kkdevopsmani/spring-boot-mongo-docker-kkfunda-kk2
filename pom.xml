@@ -15,16 +15,15 @@
 	<!-- <version>1.0</version> -->
 	<packaging>jar</packaging>
 	<version>0.0.2-SNAPSHOT</version>
-	<properties>
-    <sonar.projectKey>spring-boot-mongo</sonar.projectKey>
-    <sonar.projectName>Spring Boot Mongo Project</sonar.projectName>
-    <sonar.host.url>http://15.252.146.175:9000</sonar.host.url>
-	</properties>
+    
 	<properties>
 		<java.version>1.8</java.version>
 		<spring-boot.version>2.1.5.RELEASE</spring-boot.version>
 		<spring-cloud.version>Greenwich.RELEASE</spring-cloud.version>
 		<logstash-logback-encoder.version>6.1</logstash-logback-encoder.version>
+		<sonar.projectKey>spring-boot-mongo</sonar.projectKey>
+    	<sonar.projectName>Spring Boot Mongo Project</sonar.projectName>
+    	<sonar.host.url>http://15.252.146.175:9000</sonar.host.url>
 	</properties>
 
 	<distributionManagement>
